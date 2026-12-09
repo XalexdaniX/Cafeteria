@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Iniciar sesión')}"></head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 flex items-center justify-center p-4">
+<main class="w-full max-w-md">
+    <div class="text-center text-white mb-6">
+        <div class="text-5xl mb-2">☕</div>
+        <h1 class="text-2xl font-extrabold">Juan Valdez Café</h1>
+        <p class="text-emerald-200 text-sm">Tienda Pardo 200 · Sistema Operativo</p>
+    </div>
+
+    <div class="card p-8">
+        <h2 class="text-xl font-bold text-slate-800 mb-1">Iniciar sesión</h2>
+        <p class="text-sm text-slate-500 mb-6">Ingrese sus credenciales de empleado.</p>
+
+        <div th:if="${error}" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-700 text-sm"
+             th:text="${error}"></div>
+
+        <form th:action="@{/login}" method="post" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Usuario</label>
+                <input class="input" type="text" name="usuario" th:value="${usuario}" required autofocus/>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Contraseña</label>
+                <input class="input" type="password" name="password" required/>
+            </div>
+            <button type="submit" class="btn btn-primary w-full !py-3">Ingresar</button>
+        </form>
+
+        <p class="mt-6 text-center text-xs text-slate-400">
+            Usuario inicial: <span class="font-mono">admin</span> · Contraseña: <span class="font-mono">admin123</span>
+        </p>
+    </div>
+</main>
+</body>
+</html>

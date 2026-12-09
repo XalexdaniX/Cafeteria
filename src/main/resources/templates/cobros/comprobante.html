@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Comprobante')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-2xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="card p-6" id="comprobante">
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+            <div class="text-3xl">☕</div>
+            <h1 class="font-extrabold text-xl text-slate-800">JUAN VALDEZ CAFÉ</h1>
+            <p class="text-xs text-slate-500">Pardo 200, Miraflores · Expertos en Café Perú S.A.C.</p>
+            <p class="mt-2 font-bold text-lg" th:text="${comprobante.tipo} + ' ELECTRÓNICA'"></p>
+            <p class="font-mono text-sm" th:text="${comprobante.numeroCompleto}"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-sm mb-4">
+            <div><span class="text-slate-500">Fecha:</span>
+                <span th:text="${#temporals.format(comprobante.fechaEmision,'dd/MM/yyyy HH:mm')}"></span></div>
+            <div><span class="text-slate-500">Pedido:</span> <span th:text="'#' + ${pedido.idPedido}"></span></div>
+            <div><span class="text-slate-500">Cliente:</span>
+                <span th:text="${comprobante.nombreCliente != null ? comprobante.nombreCliente : 'Clientes varios'}"></span></div>
+            <div><span class="text-slate-500">Documento:</span>
+                <span th:text="${comprobante.documentoCliente != null ? comprobante.documentoCliente : '-'}"></span></div>
+            <div><span class="text-slate-500">Medio de pago:</span>
+                <span th:text="${cobro.medioPago.nombre}"></span></div>
+            <div th:if="${cobro.referenciaOperacion != null}">
+                <span class="text-slate-500">Ref. Izipay:</span>
+                <span th:text="${cobro.referenciaOperacion}"></span></div>
+        </div>
+
+        <table class="w-full text-sm mb-3">
+            <thead class="text-left text-slate-500 border-b">
+            <tr><th class="py-2">Producto</th><th class="text-center">Cant.</th><th class="text-right">Importe</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${pedido.detalles}" class="border-b last:border-0">
+                <td class="py-2" th:text="${d.producto.nombre}"></td>
+                <td class="text-center" th:text="${d.cantidad}"></td>
+                <td class="text-right" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="border-t-2 border-dashed border-slate-300 pt-3 space-y-1 text-sm">
+            <div class="flex justify-between font-extrabold text-lg">
+                <span>TOTAL</span>
+                <span th:text="'S/ ' + ${#numbers.formatDecimal(comprobante.total,1,2)}"></span>
+            </div>
+            <div class="flex justify-between" th:if="${cobro.vuelto.signum() > 0}">
+                <span class="text-slate-500">Vuelto</span>
+                <span th:text="'S/ ' + ${#numbers.formatDecimal(cobro.vuelto,1,2)}"></span>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-400 mt-6">¡Gracias por su compra!</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-4">
+        <button onclick="window.print()" class="btn btn-secondary">Imprimir</button>
+        <a href="/pedidos" class="btn btn-primary">Nuevo pedido</a>
+        <a href="/caja" class="btn btn-secondary">Ir a caja</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedidos')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-7xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-800">Historial de pedidos</h1>
+        <a href="/pedidos" class="btn btn-primary">Nuevo pedido</a>
+    </div>
+
+    <div class="card p-4 overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="text-left text-slate-500 border-b">
+            <tr>
+                <th class="py-2">#</th><th>Fecha</th><th>Tipo</th><th>Estado</th>
+                <th>Registra</th><th class="text-right">Total</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}" class="border-b last:border-0 hover:bg-slate-50">
+                <td class="py-2 font-mono" th:text="${p.idPedido}"></td>
+                <td th:text="${#temporals.format(p.fechaHora,'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${p.tipoConsumo}"></td>
+                <td><span class="tag bg-slate-200 text-slate-700" th:text="${p.estado}"></span></td>
+                <td th:text="${p.empleadoRegistra.nombreCompleto}"></td>
+                <td class="text-right" th:text="'S/ ' + ${#numbers.formatDecimal(p.total,1,2)}"></td>
+                <td class="text-right"><a th:href="@{'/pedidos/' + ${p.idPedido}}" class="text-emerald-700 font-semibold hover:underline">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="7" class="py-6 text-center text-slate-400">Sin pedidos</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

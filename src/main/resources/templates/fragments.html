@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' · Juan Valdez POS'">Juan Valdez POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+               border-radius:.6rem; padding:.55rem 1rem; font-weight:600; transition:.15s; }
+        .btn-primary { background:#065f46; color:#fff; }
+        .btn-primary:hover { background:#064e3b; }
+        .btn-secondary { background:#e2e8f0; color:#1e293b; }
+        .btn-secondary:hover { background:#cbd5e1; }
+        .btn-danger { background:#b91c1c; color:#fff; }
+        .btn-danger:hover { background:#991b1b; }
+        .input { width:100%; border:1px solid #cbd5e1; border-radius:.5rem;
+                 padding:.5rem .65rem; background:#fff; }
+        .input:focus { outline:2px solid #10b981; outline-offset:1px; }
+        .card { background:#fff; border-radius:.9rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+        .tag { display:inline-block; border-radius:9999px; padding:.15rem .6rem; font-size:.75rem; font-weight:600; }
+    </style>
+</head>
+<body>
+
+<nav th:fragment="navbar" class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <a href="/inicio" class="font-extrabold text-lg tracking-tight">☕ Juan Valdez · POS</a>
+
+        <div class="flex flex-wrap items-center gap-1 text-sm font-medium">
+            <a href="/inicio" class="px-3 py-2 rounded-lg hover:bg-emerald-800">Inicio</a>
+            <a th:if="${esAdmin or esCajero}" href="/pedidos"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Pedidos</a>
+            <a th:if="${esAdmin or esBarista}" href="/pedidos/barra"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Barra</a>
+            <a th:if="${esAdmin or esCajero}" href="/caja"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Caja</a>
+            <a th:if="${esAdmin or esBarista}" href="/inventario"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Inventario</a>
+            <a th:if="${esAdmin}" href="/inventario/recetas"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Recetas</a>
+            <a th:if="${esAdmin}" href="/turnos"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Turnos</a>
+            <a th:if="${esAdmin}" href="/catalogo"
+               class="px-3 py-2 rounded-lg hover:bg-emerald-800">Catálogo</a>
+        </div>
+
+        <div class="flex items-center gap-3 text-sm">
+            <a th:if="${esAdmin or esBarista}" href="/inventario"
+               class="flex items-center gap-1 rounded-full px-3 py-1 font-bold"
+               th:classappend="${cantidadAlertas > 0} ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-800 text-emerald-100'">
+                <span>⚠ Alertas</span>
+                <span class="rounded-full bg-black/20 px-2" th:text="${cantidadAlertas}">0</span>
+            </a>
+            <div class="text-right leading-tight">
+                <div class="font-semibold" th:text="${usuarioActual != null ? usuarioActual : 'Invitado'}">Invitado</div>
+                <div class="text-xs text-emerald-200"
+                     th:text="${puestoActual != null ? puestoActual : 'Sin turno hoy'}">Sin turno</div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-secondary !py-1.5 !px-3 text-xs">Salir</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="flash">
+    <div th:if="${ok}" class="mb-4 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-800"
+         th:text="${ok}"></div>
+    <div th:if="${error}" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800"
+         th:text="${error}"></div>
+    <div th:if="${advertencias}" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
+        <p class="font-semibold">Advertencias de stock (revisión del administrador):</p>
+        <ul class="list-disc ml-5 mt-1 space-y-1">
+            <li th:each="a : ${advertencias}" th:text="${a}"></li>
+        </ul>
+    </div>
+</div>
+
+</body>
+</html>

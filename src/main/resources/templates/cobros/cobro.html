@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cobro')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-4xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <h1 class="text-2xl font-extrabold text-slate-800 mb-4" th:text="'Cobrar pedido #' + ${pedido.idPedido}"></h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="card p-5 lg:col-span-2">
+            <h2 class="font-bold text-slate-700 mb-2">Resumen</h2>
+            <ul class="text-sm space-y-1 mb-3">
+                <li th:each="d : ${pedido.detalles}" class="flex justify-between gap-2">
+                    <span th:text="${d.cantidad} + 'x ' + ${d.producto.nombre}"></span>
+                    <span th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></span>
+                </li>
+            </ul>
+            <div class="border-t pt-3 flex justify-between items-center">
+                <span class="font-semibold text-slate-600">Total a pagar</span>
+                <span class="text-2xl font-extrabold text-emerald-800"
+                      th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total,1,2)}"></span>
+            </div>
+        </div>
+
+        <form th:action="@{'/cobros/' + ${pedido.idPedido}}" method="post" class="card p-5 lg:col-span-3 space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Medio de pago</label>
+                <select name="medioPagoId" id="medioPago" class="input" onchange="actualizarMedio()">
+                    <option th:each="m : ${mediosPago}"
+                            th:value="${m.idMedioPago}"
+                            th:text="${m.nombre}"
+                            th:attr="data-tipo=${m.nombre}"></option>
+                </select>
+            </div>
+
+            <div id="bloqueEfectivo" class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Monto recibido (S/)</label>
+                <input type="number" step="0.01" min="0" name="montoRecibido" id="montoRecibido"
+                       class="input" th:attr="data-total=${pedido.total}" oninput="calcularVuelto()"/>
+                <p class="text-sm text-slate-600">Vuelto estimado: <span id="vuelto" class="font-bold text-emerald-700">S/ 0.00</span></p>
+            </div>
+
+            <div id="bloqueTarjeta" class="space-y-2 hidden">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Referencia operación Izipay</label>
+                <input type="text" name="referenciaOperacion" class="input" placeholder="Código / voucher del terminal"/>
+                <p class="text-xs text-slate-500">Registre el código que emite el terminal Izipay externo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Comprobante</label>
+                    <select name="tipoComprobante" class="input">
+                        <option th:each="t : ${tiposComprobante}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Documento cliente (opcional)</label>
+                    <input type="text" name="documentoCliente" class="input" placeholder="DNI / RUC"/>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre cliente (opcional)</label>
+                <input type="text" name="nombreCliente" class="input"/>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full !py-4 text-lg">Confirmar cobro</button>
+        </form>
+    </div>
+</main>
+
+<script>
+    const medio = document.getElementById('medioPago');
+    const bloqueEfectivo = document.getElementById('bloqueEfectivo');
+    const bloqueTarjeta = document.getElementById('bloqueTarjeta');
+
+    function actualizarMedio() {
+        const tipo = medio.options[medio.selectedIndex].dataset.tipo;
+        const esEfectivo = tipo === 'EFECTIVO';
+        bloqueEfectivo.classList.toggle('hidden', !esEfectivo);
+        bloqueTarjeta.classList.toggle('hidden', esEfectivo);
+    }
+
+    function calcularVuelto() {
+        const total = parseFloat(document.getElementById('montoRecibido').dataset.total || '0');
+        const recibido = parseFloat(document.getElementById('montoRecibido').value || '0');
+        const vuelto = recibido - total;
+        document.getElementById('vuelto').textContent = 'S/ ' + (vuelto > 0 ? vuelto.toFixed(2) : '0.00');
+    }
+
+    actualizarMedio();
+</script>
+</body>
+</html>

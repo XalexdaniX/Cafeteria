@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Recetas')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-5xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-800">Recetas de productos</h1>
+        <a href="/inventario" class="btn btn-secondary">Inventario</a>
+    </div>
+
+    <p class="text-sm text-slate-500 mb-4">
+        Al confirmar una venta se descuenta automáticamente el inventario según la receta de cada producto.
+    </p>
+
+    <div class="card p-4 overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="text-left text-slate-500 border-b">
+            <tr><th class="py-2">Producto</th><th>Categoría</th><th>Estado</th><th class="text-right">Precio</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productos}" class="border-b last:border-0">
+                <td class="py-2 font-medium" th:text="${p.nombre}"></td>
+                <td th:text="${p.categoria.nombre}"></td>
+                <td><span class="tag bg-slate-200 text-slate-700" th:text="${p.estado}"></span></td>
+                <td class="text-right" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}"></td>
+                <td class="text-right"><a th:href="@{'/inventario/recetas/' + ${p.idProducto}}" class="text-emerald-700 font-semibold hover:underline">Editar receta</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(productos)}"><td colspan="5" class="py-6 text-center text-slate-400">Sin productos</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

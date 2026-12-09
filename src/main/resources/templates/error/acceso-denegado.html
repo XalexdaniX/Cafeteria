@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Acceso denegado')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-xl mx-auto p-4 md:p-6">
+    <div class="card p-8 text-center">
+        <div class="text-5xl mb-3">🔒</div>
+        <h1 class="text-2xl font-extrabold text-slate-800 mb-2">Acceso no permitido</h1>
+        <p class="text-slate-600 mb-2">
+            Tu puesto actual
+            <span class="font-bold text-emerald-800"
+                  th:text="${puestoActual != null ? puestoActual : 'SIN TURNO'}">SIN TURNO</span>
+            no tiene permiso para este módulo.
+        </p>
+        <p class="text-sm text-slate-500 mb-6">
+            Si necesitas operar esta sección, solicita al administrador que registre tu turno del día con el puesto correspondiente.
+        </p>
+        <a href="/inicio" class="btn btn-primary">Volver al inicio</a>
+    </div>
+</main>
+</body>
+</html>

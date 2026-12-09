@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Inventario')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-7xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-800">Inventario de insumos</h1>
+        <a href="/inventario/recetas" class="btn btn-secondary">Recetas</a>
+    </div>
+
+    <div th:if="${cantidadAlertas > 0}" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3">
+        <p class="font-bold text-red-800">⚠ Insumos en alerta de stock mínimo</p>
+        <p class="text-sm text-red-700">
+            <span th:each="a,it : ${alertas}"><span th:text="${a.nombre}"></span><span th:if="${!it.last}">, </span></span>
+        </p>
+    </div>
+
+    <div class="card p-4 mb-4 overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="text-left text-slate-500 border-b">
+            <tr><th class="py-2">Insumo</th><th>Unidad</th><th class="text-right">Stock actual</th>
+                <th class="text-right">Stock mínimo</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${insumos}" class="border-b last:border-0">
+                <td class="py-2 font-medium" th:text="${i.nombre}"></td>
+                <td th:text="${i.unidadMedida}"></td>
+                <td class="text-right" th:text="${#numbers.formatDecimal(i.stockActual,1,2)}"></td>
+                <td class="text-right" th:text="${#numbers.formatDecimal(i.stockMinimo,1,2)}"></td>
+                <td>
+                    <span class="tag" th:classappend="${i.enAlerta()} ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'"
+                          th:text="${i.enAlerta()} ? 'ALERTA' : 'OK'"></span>
+                </td>
+                <td class="text-right"><a th:href="@{'/inventario/insumos/' + ${i.idInsumo}}" class="text-emerald-700 font-semibold hover:underline">Kardex</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(insumos)}"><td colspan="6" class="py-6 text-center text-slate-400">Sin insumos</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-5">
+            <h2 class="font-bold text-slate-800 mb-3">Registrar entrada</h2>
+            <form th:action="@{/inventario/entrada}" method="post" class="space-y-2">
+                <select name="insumoId" class="input" required>
+                    <option value="">Insumo...</option>
+                    <option th:each="i : ${insumos}" th:value="${i.idInsumo}" th:text="${i.nombre}"></option>
+                </select>
+                <input type="number" step="0.001" min="0.001" name="cantidad" class="input" placeholder="Cantidad" required/>
+                <select name="proveedorId" class="input">
+                    <option value="">Proveedor (opcional)</option>
+                    <option th:each="p : ${proveedores}" th:value="${p.idProveedor}" th:text="${p.razonSocial}"></option>
+                </select>
+                <input type="text" name="motivo" class="input" placeholder="Motivo / factura"/>
+                <button class="btn btn-primary w-full">Registrar entrada</button>
+            </form>
+        </div>
+
+        <div class="card p-5">
+            <h2 class="font-bold text-slate-800 mb-3">Registrar merma</h2>
+            <form th:action="@{/inventario/merma}" method="post" class="space-y-2">
+                <select name="insumoId" class="input" required>
+                    <option value="">Insumo...</option>
+                    <option th:each="i : ${insumos}" th:value="${i.idInsumo}" th:text="${i.nombre}"></option>
+                </select>
+                <input type="number" step="0.001" min="0.001" name="cantidad" class="input" placeholder="Cantidad" required/>
+                <input type="text" name="motivo" class="input" placeholder="Motivo (derrame, vencimiento...)"/>
+                <button class="btn btn-danger w-full">Registrar merma</button>
+            </form>
+        </div>
+
+        <div class="card p-5">
+            <h2 class="font-bold text-slate-800 mb-3">Ajuste de stock</h2>
+            <form th:action="@{/inventario/ajuste}" method="post" class="space-y-2">
+                <select name="insumoId" class="input" required>
+                    <option value="">Insumo...</option>
+                    <option th:each="i : ${insumos}" th:value="${i.idInsumo}" th:text="${i.nombre}"></option>
+                </select>
+                <input type="number" step="0.001" min="0" name="stockObjetivo" class="input" placeholder="Stock objetivo" required/>
+                <input type="text" name="motivo" class="input" placeholder="Motivo del ajuste"/>
+                <button class="btn btn-secondary w-full">Aplicar ajuste</button>
+            </form>
+
+            <h2 class="font-bold text-slate-800 mt-5 mb-2">Nuevo proveedor</h2>
+            <form th:action="@{/inventario/proveedor}" method="post" class="space-y-2">
+                <input type="text" name="razonSocial" class="input" placeholder="Razón social" required/>
+                <input type="text" name="ruc" class="input" placeholder="RUC" maxlength="11" required/>
+                <input type="text" name="contacto" class="input" placeholder="Contacto"/>
+                <button class="btn btn-secondary w-full">Registrar proveedor</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card p-5 mt-4">
+        <h2 class="font-bold text-slate-800 mb-3">Últimos movimientos</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="text-left text-slate-500 border-b">
+                <tr><th class="py-2">Fecha</th><th>Insumo</th><th>Tipo</th><th class="text-right">Cantidad</th><th>Motivo</th><th>Empleado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movimientos}" class="border-b last:border-0">
+                    <td class="py-2" th:text="${#temporals.format(m.fechaHora,'dd/MM HH:mm')}"></td>
+                    <td th:text="${m.insumo.nombre}"></td>
+                    <td><span class="tag bg-slate-200 text-slate-700" th:text="${m.tipo}"></span></td>
+                    <td class="text-right" th:text="${#numbers.formatDecimal(m.cantidad,1,2)}"></td>
+                    <td class="text-slate-500" th:text="${m.motivo != null ? m.motivo : '-'}"></td>
+                    <td th:text="${m.empleado.nombreCompleto}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="6" class="py-4 text-center text-slate-400">Sin movimientos</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

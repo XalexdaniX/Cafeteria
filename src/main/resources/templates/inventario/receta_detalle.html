@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Receta')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-4xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-800" th:text="'Receta · ' + ${producto.nombre}"></h1>
+        <a href="/inventario/recetas" class="btn btn-secondary">Volver</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 lg:col-span-2 overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="text-left text-slate-500 border-b">
+                <tr><th class="py-2">Insumo</th><th class="text-right">Cantidad requerida</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${recetas}" class="border-b last:border-0">
+                    <td class="py-2 font-medium" th:text="${r.insumo.nombre}"></td>
+                    <td class="text-right" th:text="${#numbers.formatDecimal(r.cantidadRequerida,1,2)} + ' ' + ${r.insumo.unidadMedida}"></td>
+                    <td class="text-right">
+                        <form th:action="@{'/inventario/recetas/' + ${r.idReceta} + '/eliminar'}" method="post"
+                              onsubmit="return confirm('¿Quitar este insumo de la receta?');">
+                            <input type="hidden" name="productoId" th:value="${producto.idProducto}"/>
+                            <button class="text-red-600 font-semibold hover:underline">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recetas)}"><td colspan="3" class="py-6 text-center text-slate-400">Este producto no tiene receta</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card p-5">
+            <h2 class="font-bold text-slate-800 mb-3">Agregar insumo</h2>
+            <form th:action="@{/inventario/recetas}" method="post" class="space-y-2">
+                <input type="hidden" name="productoId" th:value="${producto.idProducto}"/>
+                <select name="insumoId" class="input" required>
+                    <option value="">Insumo...</option>
+                    <option th:each="i : ${insumos}" th:value="${i.idInsumo}"
+                            th:text="${i.nombre} + ' (' + ${i.unidadMedida} + ')'"></option>
+                </select>
+                <input type="number" step="0.001" min="0.001" name="cantidadRequerida"
+                       class="input" placeholder="Cantidad requerida" required/>
+                <button class="btn btn-primary w-full">Agregar</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

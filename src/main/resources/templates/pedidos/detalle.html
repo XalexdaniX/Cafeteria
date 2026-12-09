@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedido')}"></head>
+<body class="min-h-screen bg-slate-100">
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="max-w-3xl mx-auto p-4 md:p-6">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-800" th:text="'Pedido #' + ${pedido.idPedido}"></h1>
+        <a href="/pedidos" class="btn btn-secondary">Nuevo pedido</a>
+    </div>
+
+    <div class="card p-6" th:object="${pedido}">
+        <div class="flex flex-wrap gap-2 mb-4">
+            <span class="tag bg-slate-200 text-slate-700" th:text="*{estado}"></span>
+            <span class="tag bg-emerald-100 text-emerald-800" th:text="*{tipoConsumo}"></span>
+            <span class="tag bg-slate-100 text-slate-600"
+                  th:text="'Registra: ' + *{empleadoRegistra.nombreCompleto}"></span>
+            <span class="tag bg-slate-100 text-slate-600"
+                  th:if="*{empleadoPrepara != null}"
+                  th:text="'Prepara: ' + *{empleadoPrepara.nombreCompleto}"></span>
+        </div>
+
+        <table class="w-full text-sm mb-4">
+            <thead class="text-left text-slate-500 border-b">
+            <tr>
+                <th class="py-2">Producto</th>
+                <th class="text-center">Cant.</th>
+                <th class="text-right">P. Unit.</th>
+                <th class="text-right">Subtotal</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : *{detalles}" class="border-b last:border-0">
+                <td class="py-2">
+                    <span class="font-medium" th:text="${d.producto.nombre}"></span>
+                    <span class="block text-xs text-amber-700" th:if="${d.observacion != null}"
+                          th:text="'Obs: ' + ${d.observacion}"></span>
+                </td>
+                <td class="text-center" th:text="${d.cantidad}"></td>
+                <td class="text-right" th:text="'S/ ' + ${#numbers.formatDecimal(d.precioUnitario,1,2)}"></td>
+                <td class="text-right" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr class="font-extrabold text-lg">
+                <td colspan="3" class="text-right py-3">Total</td>
+                <td class="text-right text-emerald-800" th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total,1,2)}"></td>
+            </tr>
+            </tfoot>
+        </table>
+
+        <div class="flex flex-wrap gap-2">
+            <a th:if="${pedido.estado.name() != 'PAGADO' and pedido.estado.name() != 'CANCELADO'}"
+               th:href="@{'/cobros/' + ${pedido.idPedido}}" class="btn btn-primary">Cobrar</a>
+            <form th:if="${pedido.estado.name() != 'PAGADO' and pedido.estado.name() != 'CANCELADO'}"
+                  th:action="@{'/pedidos/' + ${pedido.idPedido} + '/cancelar'}" method="post">
+                <button type="submit" class="btn btn-danger">Cancelar pedido</button>
+            </form>
+            <a href="/pedidos/barra" class="btn btn-secondary">Vista de barra</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>
